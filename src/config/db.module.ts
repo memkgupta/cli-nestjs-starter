@@ -1,12 +1,15 @@
 import { Module, DynamicModule } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
 import * as dotenv from 'dotenv';
 import { DB_TYPE } from 'src/constants';
+import { ConnectOptions, DatabaseType, DataSourceOptions } from 'typeorm';
+import { BaseDataSourceOptions } from 'typeorm/data-source/BaseDataSourceOptions.js';
+import { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions.js';
 
-dotenv.config();
 
 export interface DatabaseConfig {
-  type: 'postgres' | 'mysql' | 'mariadb' | 'sqlite';
+  type: DatabaseType;
   host?: string;
   port?: number;
   username?: string;
@@ -14,25 +17,24 @@ export interface DatabaseConfig {
   database: string;
   synchronize?: boolean;
   autoLoadEntities?: boolean;
-  url?: string; // For MongoDB or connection string DBs
+
 }
 
-@Module({})
 export class DBModule {
-  static forRoot(): DynamicModule {
+  static getOptions(configService:ConfigService):TypeOrmModuleOptions {
     const dbType = DB_TYPE as DatabaseConfig['type'];
-
+   
     let options: TypeOrmModuleOptions;
 
     switch (dbType) {
       case 'postgres':
         options = {
           type: 'postgres',
-          host: process.env.DB_HOST,
-          port: Number(process.env.DB_PORT) || 5432,
-          username: process.env.DB_USER,
-          password: process.env.DB_PASSWORD,
-          database: process.env.DB_NAME,
+          host: configService.get<string>('DATABASE_HOST'),
+          port: configService.get<number>('DATABASE_PORT'),
+          username: configService.get<string>('DATABASE_USER'),
+          password: configService.get<string>('DATABASE_PASSWORD'),
+          database: configService.get<string>('DATABASE_NAME'),
           synchronize: true,
           autoLoadEntities: true,
         };
@@ -68,9 +70,6 @@ export class DBModule {
         throw new Error(`Unsupported DB_TYPE: ${dbType}`);
     }
 
-    return {
-      module: DBModule,
-      imports: [TypeOrmModule.forRoot(options)],
-    };
+    return options
   }
 }

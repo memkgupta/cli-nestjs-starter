@@ -7,8 +7,8 @@ export class GoogleOAuthStrategy extends OAuthStrategy implements OnModuleInit {
     this.tokenEndPoint = 'https://oauth2.googleapis.com/token';
     this.userInfoEndpoint =
       'https://www.googleapis.com/oauth2/v3/userinfo?access_token=';
-    this.clientId = process.env.OAUTH_CLIENT_ID!;
-    this.clientSecret = process.env.OAUTH_CLIENT_SECRET!;
+    this.clientId = process.env.GOOGLE_OAUTH_CLIENT_ID!;
+    this.clientSecret = process.env.GOOGLE_OAUTH_CLIENT_SECRET!;
     this.redirectUri = 'http://localhost:8080/v1/oauth/callback/google';
     this.grantType = 'authorization_code';
     this.provider = 'GOOGLE';
