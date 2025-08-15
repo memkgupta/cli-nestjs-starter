@@ -77,6 +77,7 @@ export class EmailAuthStrategy implements AuthStrategy{
        newUser.name = signUpRequest.name
        newUser.isActive=false;
        newUser.isVerified = true;
+       newUser.password =await this.passwordEncoder.encode(signUpRequest.password)
        newUser.phoneNumber=signUpRequest.phoneNumber;
         newUser =   await this.userService.saveUser(newUser);
 
